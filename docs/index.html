@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill Desk: manage and lint Claude Code skills in VS Code</title>
+<meta name="description" content="A VS Code extension that lists Claude Code skills, sub-agents and slash commands in one sidebar and flags frontmatter mistakes. Free, with a $7 one-time Pro upgrade.">
+<link rel="icon" href="icon.png">
+<style>
+:root { --ink:#16202e; --muted:#55606e; --line:#e3e7ec; --accent:#2456b8; --bg:#fafbfc; --card:#fff; --code:#eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e6eaf0; --muted:#a3adba; --line:#2b3440; --accent:#8ab4ff; --bg:#11161d; --card:#181f29; --code:#222b37; } }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:820px; margin:0 auto; padding:48px 20px 64px; }
+header { display:flex; gap:18px; align-items:center; margin-bottom:14px; }
+header img { width:64px; height:64px; border-radius:14px; }
+h1 { font-size:30px; line-height:1.2; margin:0; }
+h2 { font-size:21px; margin:40px 0 8px; }
+.lede { font-size:19px; margin:0 0 20px; }
+.muted, footer { color:var(--muted); }
+a { color:var(--accent); }
+code { background:var(--code); padding:1px 5px; border-radius:4px; font-size:.92em; }
+li { margin-bottom:6px; }
+.btn { display:inline-block; margin:4px 10px 4px 0; padding:10px 18px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; font-weight:600; }
+.btn.primary { background:var(--accent); color:var(--bg); }
+.shot { width:100%; height:auto; border:1px solid var(--line); border-radius:10px; margin:24px 0 6px; }
+.plans { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.plan { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+.plan h3 { margin:0 0 8px; font-size:18px; }
+.plan ul { margin:0; padding-left:20px; }
+footer { font-size:14px; border-top:1px solid var(--line); padding-top:18px; margin-top:48px; }
+@media (max-width:600px) { .plans { grid-template-columns:1fr; } h1 { font-size:25px; } }
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon.png" alt=""><h1>Skill Desk for VS Code</h1></header>
+<p class="lede">See every Claude Code skill, sub-agent and slash command in one sidebar, and catch the mistakes Claude Code silently ignores.</p>
+<p><a class="btn primary" href="skill-desk-0.1.0.vsix">Download free (.vsix)</a><a class="btn" href="https://buy.polar.sh/polar_cl_Rb5IQKah9L1jcw4pixObjfZVMwJeDBOpa9x8d4YSGnt">Buy Pro, $7 one-time</a></p>
+<p class="muted">To install: in VS Code, open the Command Palette, run <strong>Extensions: Install from VSIX...</strong> and choose the downloaded file.</p>
+<img class="shot" src="screenshot.png" width="1600" height="1000" alt="Skill Desk in VS Code: the sidebar lists skills, sub-agents and commands, and the editor underlines a misspelled frontmatter field.">
+<p class="muted">Real screenshot with a demo project.</p>
+
+<h2>What it does</h2>
+<p>Claude Code reads Markdown files in <code>.claude/skills</code>, <code>.claude/agents</code> and <code>.claude/commands</code>. If a field is misspelled, has the wrong type, or two files register the same <code>/command</code>, it usually carries on without telling you. Skill Desk shows those problems as you type.</p>
+<ul>
+<li><strong>Misspelled fields</strong>, with a suggestion: <code>disallowed-tools</code> instead of <code>disallowedTools</code>, <code>colour</code> instead of <code>color</code>.</li>
+<li><strong>Wrong values</strong> for model, permission mode, colour and more, and names Claude Code refuses.</li>
+<li><strong>Clashes:</strong> two skills or commands registering the same <code>/name</code>.</li>
+<li><strong>Descriptions that are too long</strong> for the 1,536-character listing limit.</li>
+</ul>
+
+<h2>Free and Pro</h2>
+<div class="plans">
+<section class="plan"><h3>Free</h3><ul>
+<li>Sidebar for project and personal skills, sub-agents and commands</li>
+<li>All linting, in the editor and the Problems panel</li>
+<li>Templates for new skills, sub-agents and commands</li>
+</ul></section>
+<section class="plan"><h3>Pro: $7, one-time</h3><ul>
+<li>Disable and re-enable an entry without deleting it</li>
+<li>Duplicate an entry under a new name</li>
+<li>One lint report across everything, as Markdown</li>
+</ul></section>
+</div>
+
+<h2>Buying Pro</h2>
+<p>The price is $7 in US dollars, paid once. There is no subscription. Sales tax or VAT is added at checkout where it applies. Polar is the merchant of record: it runs the checkout, sends your receipt and handles tax. Your license key arrives by email and in Polar's customer portal right after payment.</p>
+<p>In VS Code, run <strong>Skill Desk: Enter Pro License Key</strong> from the Command Palette and paste the key. It does not expire. One key is for one person, on as many of your own computers as you like.</p>
+<p><strong>Refunds:</strong> Full refund within 14 days of purchase, no questions asked. Email <a href="mailto:somanidarshil1104@gmail.com">somanidarshil1104@gmail.com</a> from the address you ordered with. A refunded key stops working within about a week.</p>
+
+<h2>Privacy</h2>
+<p>Skill Desk reads only your <code>.claude</code> folders, and file contents never leave your computer. No telemetry. The only network request is the Pro license check, which sends the key to Polar. Details are in the <a href="privacy.html">privacy policy</a>.</p>
+
+<h2>Support</h2>
+<p>Bugs and questions: <a href="https://github.com/06CLAYTON90/skill-desk/issues">GitHub issues</a>. Orders, refunds and anything private: <a href="mailto:somanidarshil1104@gmail.com">somanidarshil1104@gmail.com</a>. Needs VS Code 1.95 or later. Tested on Windows; it should also run on macOS and Linux. The <a href="https://github.com/06CLAYTON90/skill-desk">source code</a> is public so you can check what it does.</p>
+<footer>
+Made by Darshil Somani. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://github.com/06CLAYTON90/skill-desk">Source</a><br>
+This site uses no analytics, cookies or trackers. Skill Desk is an independent tool, not affiliated with or endorsed by Anthropic or Microsoft. "Claude" and "Claude Code" are trademarks of Anthropic; Visual Studio Code is a trademark of Microsoft.
+</footer>
+</main>
+</body>
+</html>

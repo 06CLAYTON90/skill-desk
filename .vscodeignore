@@ -1,0 +1,13 @@
+src/**
+test/**
+out/test/**
+node_modules/**
+!node_modules/yaml/**
+node_modules/yaml/browser/**
+tsconfig.json
+.gitignore
+**/*.map
+*.vsix
+docs/**
+.github/**
+.gitattributes

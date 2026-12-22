@@ -1,0 +1,191 @@
+{
+  "name": "skill-desk",
+  "displayName": "Skill Desk",
+  "description": "Browse, create and lint Claude Code skills, sub-agents and slash commands from the sidebar. No telemetry; optional Pro license checks send only the key to Polar (US).",
+  "version": "0.1.0",
+  "publisher": "darshilsomani",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "pricing": "Free",
+  "homepage": "https://06clayton90.github.io/skill-desk/",
+  "bugs": {
+    "url": "https://github.com/06CLAYTON90/skill-desk/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/06CLAYTON90/skill-desk.git"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Linters",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "claude code",
+    "skills",
+    "subagents",
+    "slash commands",
+    "SKILL.md",
+    "agents",
+    "frontmatter",
+    "lint"
+  ],
+  "icon": "media/icon.png",
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "workspaceContains:.claude",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "skillDesk",
+          "title": "Skill Desk",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "skillDesk": [
+        {
+          "id": "skillDesk.items",
+          "name": "Skills, Agents & Commands"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "skillDesk.items",
+        "contents": "No skills, sub-agents or commands found yet.\n[New Skill](command:skillDesk.newSkill)\n[New Sub-agent](command:skillDesk.newAgent)\n[New Command](command:skillDesk.newCommand)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "skillDesk.refresh",
+        "title": "Refresh",
+        "category": "Skill Desk",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "skillDesk.newSkill",
+        "title": "New Skill",
+        "category": "Skill Desk",
+        "icon": "$(add)"
+      },
+      {
+        "command": "skillDesk.newAgent",
+        "title": "New Sub-agent",
+        "category": "Skill Desk"
+      },
+      {
+        "command": "skillDesk.newCommand",
+        "title": "New Slash Command",
+        "category": "Skill Desk"
+      },
+      {
+        "command": "skillDesk.lintReport",
+        "title": "Lint Report (Pro)",
+        "category": "Skill Desk",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "skillDesk.toggleEnabled",
+        "title": "Disable / Enable (Pro)",
+        "category": "Skill Desk"
+      },
+      {
+        "command": "skillDesk.duplicate",
+        "title": "Duplicate (Pro)",
+        "category": "Skill Desk"
+      },
+      {
+        "command": "skillDesk.enterLicense",
+        "title": "Enter Pro License Key",
+        "category": "Skill Desk"
+      },
+      {
+        "command": "skillDesk.removeLicense",
+        "title": "Remove Pro License Key",
+        "category": "Skill Desk"
+      },
+      {
+        "command": "skillDesk.buyPro",
+        "title": "Get Skill Desk Pro",
+        "category": "Skill Desk"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "skillDesk.refresh",
+          "when": "view == skillDesk.items",
+          "group": "navigation@1"
+        },
+        {
+          "command": "skillDesk.newSkill",
+          "when": "view == skillDesk.items",
+          "group": "navigation@2"
+        },
+        {
+          "command": "skillDesk.lintReport",
+          "when": "view == skillDesk.items",
+          "group": "navigation@3"
+        },
+        {
+          "command": "skillDesk.newAgent",
+          "when": "view == skillDesk.items",
+          "group": "create@1"
+        },
+        {
+          "command": "skillDesk.newCommand",
+          "when": "view == skillDesk.items",
+          "group": "create@2"
+        },
+        {
+          "command": "skillDesk.enterLicense",
+          "when": "view == skillDesk.items",
+          "group": "license@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "skillDesk.toggleEnabled",
+          "when": "view == skillDesk.items && viewItem =~ /^entry/",
+          "group": "manage@1"
+        },
+        {
+          "command": "skillDesk.duplicate",
+          "when": "view == skillDesk.items && viewItem =~ /^entry/",
+          "group": "manage@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Skill Desk",
+      "properties": {
+        "skillDesk.includeUserScope": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also list skills, sub-agents and commands from your personal ~/.claude folder."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node node_modules/typescript/bin/tsc -p .",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "~5.9.0"
+  }
+}
