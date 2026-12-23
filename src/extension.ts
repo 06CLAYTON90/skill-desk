@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as os from 'os';
 import { lint, commandName, findCollisions, Entry, Kind, TEMPLATES, isValidNewName, Finding } from './lint';
+import { findOverlaps, overlapSection } from './overlap';
 import { isPro, validateRemote, CONFIG, isConfigured, Store, LicenceState, Fetcher } from './license';
 
 const KEY_SECRET = 'skillDesk.licenseKey';
@@ -316,7 +317,11 @@ export function activate(ctx: vscode.ExtensionContext) {
         }
         lines.push('');
       }
-      lines.splice(3, 0, `${tree.items.length} files checked, ${total} findings, ${collisions.size} name collisions.`, '');
+      const overlaps = findOverlaps(await Promise.all(tree.items
+        .filter(it => it.kind === 'skill' && !it.disabled)
+        .map(async it => ({ label: it.label, path: it.path, text: await readText(it.uri) }))));
+      lines.push(...overlapSection(overlaps));
+      lines.splice(3, 0, `${tree.items.length} files checked, ${total} findings, ${collisions.size} name collisions, ${overlaps.length} overlapping skill pair${overlaps.length === 1 ? '' : 's'}.`, '');
       const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: lines.join('\n') });
       await vscode.window.showTextDocument(doc);
     }),

@@ -228,6 +228,15 @@ test('with a licence: disable, re-enable, duplicate, lint report', async () => {
     assert.match(report, /files checked/);
     assert.match(report, /broken/);
     assert.match(report, /Name collisions/);
+    assert.match(report, /1 overlapping skill pair\./); // the copy made by Duplicate above
+    assert.match(report, /\| copy \|/);
+    write(path.join(ws, '.claude/skills/api-docs/SKILL.md'), '---\nname: api-docs\ndescription: Helps with API documentation. Use for documenting APIs and endpoints.\n---\nA');
+    write(path.join(ws, '.claude/skills/openapi/SKILL.md'), '---\nname: openapi\ndescription: Writes API documentation for endpoints. Use when documenting an API.\n---\nB');
+    await registered['skillDesk.lintReport']();
+    assert.match(report, /2 overlapping skill pairs\./);
+    assert.match(report, /## Overlapping skill descriptions[\s\S]*api-docs[\s\S]*openapi/);
+    fs.rmSync(path.join(ws, '.claude/skills/api-docs'), { recursive: true });
+    fs.rmSync(path.join(ws, '.claude/skills/openapi'), { recursive: true });
 
     await registered['skillDesk.removeLicense']();
     assert.equal(secrets.get('skillDesk.licenseKey'), undefined);

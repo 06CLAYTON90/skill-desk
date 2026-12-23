@@ -143,7 +143,8 @@ export function lint(input: LintInput): Finding[] {
   }
 
   for (const e of p.yamlErrors) {
-    out.push({ severity: 'error', line: e.line, message: `Frontmatter YAML error: ${e.message}` });
+    const hint = /nested mappings/i.test(e.message) ? '. A value that contains a colon followed by a space needs quotes around it.' : '';
+    out.push({ severity: 'error', line: e.line, message: `Frontmatter YAML error: ${e.message}${hint}` });
   }
   if (p.yamlErrors.length) return out;
 
