@@ -1,4 +1,4 @@
-# Skill Desk
+# Skill Desk: Skills Manager & Linter for Claude Code
 
 **See every Claude Code skill, sub-agent and slash command in one sidebar, and catch the frontmatter mistakes Claude Code silently ignores.**
 
