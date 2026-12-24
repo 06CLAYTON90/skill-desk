@@ -2,7 +2,7 @@
   "name": "skill-desk",
   "displayName": "Skill Desk: Skills Manager & Linter for Claude Code",
   "description": "Browse, create and lint Claude Code skills (SKILL.md), subagents and slash commands from the sidebar. No telemetry; optional Pro license checks send only the key to Polar (US).",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "darshilsomani",
   "license": "SEE LICENSE IN LICENSE.md",
   "pricing": "Free",

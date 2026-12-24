@@ -25,7 +25,7 @@ Claude Code reads Markdown files in `.claude/skills`, `.claude/agents` and `.cla
 
 - **Disable / enable** a skill, sub-agent or command without deleting it.
 - **Duplicate** an entry under a new name (frontmatter `name` updated for you).
-- **Lint report**: one Markdown report of every finding and name collision across all scopes.
+- **Lint report**: one Markdown report of every finding and name collision across all scopes, plus **overlapping skills**: pairs whose descriptions compete for the same request, with a score and the words they share.
 
 Pro is unlocked with a license key bought through Polar, our payment provider. $7, one-time. Price, refund policy and terms: https://06clayton90.github.io/skill-desk/
 
