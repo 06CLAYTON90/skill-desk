@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Mixed-up skill and sub-agent settings now get the right suggestion: `tools` in a skill suggests `allowed-tools`, and `allowed-tools` in a sub-agent suggests `tools`. Before, `tools` in a skill suggested `hooks`.
+
 ## 0.2.0
 - Pro lint report now lists overlapping skills: pairs whose descriptions compete for the same request, with a score and the words they share. Runs on your computer; nothing is sent.
 - Clearer message when a description contains an unquoted colon.
