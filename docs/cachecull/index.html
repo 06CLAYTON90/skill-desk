@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CacheCull: find old node_modules, venvs and build folders on Windows</title>
+<meta name="description" content="A free Windows tool that lists old node_modules, Python virtual environments, build folders and package caches by size and age, and moves them to the Recycle Bin.">
+<link rel="icon" href="icon.png">
+<style>
+:root { --ink:#16202e; --muted:#55606e; --line:#e3e7ec; --accent:#2456b8; --bg:#fafbfc; --card:#fff; --code:#eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e6eaf0; --muted:#a3adba; --line:#2b3440; --accent:#8ab4ff; --bg:#11161d; --card:#181f29; --code:#222b37; } }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:820px; margin:0 auto; padding:48px 20px 64px; }
+header { display:flex; gap:18px; align-items:center; margin-bottom:14px; }
+header img { width:64px; height:64px; border-radius:14px; }
+h1 { font-size:30px; line-height:1.2; margin:0; }
+h2 { font-size:21px; margin:40px 0 8px; }
+.lede { font-size:19px; margin:0 0 20px; }
+.muted, footer { color:var(--muted); }
+a { color:var(--accent); }
+code { background:var(--code); padding:1px 5px; border-radius:4px; font-size:.92em; }
+li { margin-bottom:6px; }
+.btn { display:inline-block; margin:4px 10px 4px 0; padding:10px 18px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; font-weight:600; }
+.btn.primary { background:var(--accent); color:var(--bg); }
+.shot { width:100%; height:auto; border:1px solid var(--line); border-radius:10px; margin:24px 0 6px; }
+.plans { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.plan { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+.plan h3 { margin:0 0 8px; font-size:18px; }
+.plan ul { margin:0; padding-left:20px; }
+footer { font-size:14px; border-top:1px solid var(--line); padding-top:18px; margin-top:48px; }
+@media (max-width:600px) { .plans { grid-template-columns:1fr; } h1 { font-size:25px; } }
+pre { background:var(--code); padding:14px 16px; border-radius:8px; overflow-x:auto; font-size:14px; line-height:1.5; }
+pre code { background:none; padding:0; font-size:inherit; }
+table { border-collapse:collapse; width:100%; }
+td, th { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon.png" alt=""><h1>CacheCull for Windows</h1></header>
+<p class="lede">Find the gigabytes that old projects leave behind, and move them to the Recycle Bin.</p>
+<pre><code>pipx install cachecull
+cachecull scan C:\code</code></pre>
+<p class="muted">No pipx? Use <code>py -m pip install cachecull</code>. Needs Windows and Python 3.12 or later. It installs no other packages.</p>
+<p><a class="btn primary" href="https://pypi.org/project/cachecull/">Get it free on PyPI</a><a class="btn" href="https://buy.polar.sh/polar_cl_zUEnCMcXR3QMlxKcLtqyR3aPDnMqwdmSNG0nr2axZTE">Buy Pro, $7 one-time</a></p>
+
+<h2>What it finds</h2>
+<table>
+<tr><th>Folder</th><th>Listed only when</th></tr>
+<tr><td><code>node_modules</code></td><td>a <code>package.json</code> sits beside it</td></tr>
+<tr><td>Python virtual environments</td><td>they contain <code>pyvenv.cfg</code></td></tr>
+<tr><td>.NET <code>bin</code> and <code>obj</code></td><td>a project file sits beside them</td></tr>
+<tr><td>Rust and Maven <code>target</code>, Gradle <code>build</code></td><td>the matching build file sits beside them</td></tr>
+<tr><td><code>.next</code>, <code>.nuxt</code>, <code>.angular</code> and similar</td><td>a <code>package.json</code> sits beside them</td></tr>
+<tr><td><code>__pycache__</code>, <code>.pytest_cache</code>, <code>.tox</code> and similar</td><td>always</td></tr>
+<tr><td>npm, pip, uv, Yarn, pnpm, NuGet, Gradle, Cargo and Go caches</td><td>you add <code>--caches</code></td></tr>
+</table>
+
+<h2>Use</h2>
+<pre><code>cachecull scan C:\code                      list folders with size and age
+cachecull scan C:\code --older-than 90      only folders untouched for 90 days
+cachecull scan C:\code --caches --json      include shared caches, print JSON
+cachecull clean "C:\code\old\node_modules"  move one folder to the Recycle Bin
+cachecull                                   open the window</code></pre>
+<p>A scan changes nothing. Cleaning asks first. Space is freed once you empty the Recycle Bin; until then you can restore everything.</p>
+
+<h2>What it refuses to do</h2>
+<ul>
+<li>Delete permanently. If the Recycle Bin cannot hold a folder, CacheCull leaves it alone.</li>
+<li>List a folder it cannot identify. A <code>target</code> folder of photos is never listed.</li>
+<li>Follow links and junctions, or touch Windows and Program Files.</li>
+<li>Remove a folder that a running program is using.</li>
+</ul>
+
+<h2>Free and Pro</h2>
+<div class="plans">
+<section class="plan"><h3>Free</h3><ul>
+<li>Every scan, with sizes and ages</li>
+<li>Clean one project folder at a time</li>
+</ul></section>
+<section class="plan"><h3>Pro: $7, one-time</h3><ul>
+<li>Clean many folders at once</li>
+<li>Clean the shared package caches</li>
+</ul></section>
+</div>
+<p>The price is in US dollars, paid once, with no subscription. Tax is added at checkout where it applies. Polar is the merchant of record: it runs the checkout and sends your receipt and licence key. Then run <code>cachecull licence enter</code> and paste the key. It does not expire. One key is for one person.</p>
+
+<h2>Privacy</h2>
+<p>No telemetry. The only network request is the Pro licence check, which sends your key and CacheCull's store and product IDs to Polar when you enter the key and about once a week after that. Without a key, CacheCull never uses the network. If you are offline, Pro keeps working for 30 days.</p>
+
+<h2>Support</h2>
+<p>Orders, refunds, bugs and questions: <a href="mailto:somanidarshil1104@gmail.com">somanidarshil1104@gmail.com</a>. CacheCull is commercial software with a free version, not open source. The licence text comes with the package.</p>
+<footer>
+Made by Darshil Somani. <a href="../">Skill Desk for VS Code</a><br>
+This site uses no analytics, cookies or trackers.
+</footer>
+</main>
+</body>
+</html>

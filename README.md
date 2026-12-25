@@ -6,6 +6,11 @@ Claude Code reads Markdown files in `.claude/skills`, `.claude/agents` and `.cla
 
 ![Skill Desk listing skills, sub-agents and commands, with two misspelled fields underlined](docs/screenshot.png)
 
+## Install
+
+- **VS Code:** https://marketplace.visualstudio.com/items?itemName=darshilsomani.skill-desk
+- **Cursor, Windsurf, VSCodium and other compatible editors:** https://open-vsx.org/extension/darshilsomani/skill-desk
+
 ## Free
 
 - **Sidebar** listing project and personal (`~/.claude`) skills, sub-agents and commands, with the `/command` each one registers and a pass / warning / error badge.
