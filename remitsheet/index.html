@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>RemitSheet (beta): one remittance advice per supplier from your bills export</title>
+<meta name="description" content="Free beta. Turn a Xero bills export into one remittance advice PDF per supplier and currency. Your file stays in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="brand">RemitSheet <span class="tag">Free beta</span></p>
+  <h1>Turn a bills export into one remittance per supplier</h1>
+  <p class="lead">Load the CSV you export from Xero. Each supplier gets a single PDF listing every bill you paid, in the currency you paid it. The file is read in your browser and is never uploaded.</p>
+  <p class="beta"><strong>This is a beta.</strong> It follows Xero's published export format but has not yet been checked against a real Xero export. Compare every remittance with your bills before you send it. <a href="#limits">What it cannot do yet</a></p>
+</header>
+<main>
+  <section id="load" aria-labelledby="h-load">
+    <h2 id="h-load">Your bills</h2>
+    <div class="drop" id="drop">
+      <label class="button" for="file">Choose CSV file</label>
+      <input type="file" id="file" accept=".csv,.txt,.tsv,text/csv">
+      <button type="button" class="plain" id="sample">Try it with sample bills</button>
+      <p>In Xero: Purchases, Bills, pick a tab, then the menu icon and Export bills. Xero exports up to 500 at a time.</p>
+    </div>
+    <p id="fileName" class="quiet" role="status"></p>
+    <div id="problems" class="alert" role="alert" hidden></div>
+    <details id="columns" hidden>
+      <summary>Check how the columns were read</summary>
+      <div class="grid" id="columnFields"></div>
+      <div class="grid">
+        <label>Currency if the file has none <input id="currency" maxlength="3" size="4" autocomplete="off"></label>
+        <label>Decimals use <select id="decimal"><option value="">Work it out</option><option value=".">a dot, 1,234.56</option><option value=",">a comma, 1.234,56</option></select></label>
+      </div>
+    </details>
+  </section>
+
+  <div id="work" hidden>
+    <section aria-labelledby="h-you">
+      <h2 id="h-you">Details on every remittance</h2>
+      <div class="grid">
+        <label>Your company <input id="company" autocomplete="organization"></label>
+        <label>Payment date <input id="date" type="date"></label>
+        <label>Payment reference <input id="reference" autocomplete="off"></label>
+        <label>Contact for questions <input id="contact" autocomplete="off"></label>
+        <label class="wide">Address <textarea id="address" rows="2"></textarea></label>
+        <label class="wide">Note to suppliers <textarea id="note" rows="2"></textarea></label>
+        <label>Logo (PNG or JPEG) <input id="logo" type="file" accept="image/png,image/jpeg"></label>
+      </div>
+      <p class="quiet">Company, address, contact and note are remembered in this browser only. <button type="button" class="plain" id="forget">Forget them</button> <span id="forgot" role="status"></span></p>
+    </section>
+
+    <section id="conflicts" aria-labelledby="h-conflicts" hidden>
+      <h2 id="h-conflicts">Repeated bill numbers</h2>
+      <p class="quiet">Each bill number below appears more than once for the same supplier. Its remittance is not made until you choose.</p>
+      <div id="conflictList"></div>
+    </section>
+
+    <section aria-labelledby="h-pay">
+      <h2 id="h-pay">What you paid</h2>
+      <label class="inline">Show each bill's <select id="basis"><option value="due">amount due (paying it now)</option><option value="paid">amount already paid</option><option value="total">full total</option></select></label>
+      <ul id="notes" class="quiet"></ul>
+      <div class="split">
+        <div id="suppliers"></div>
+        <aside id="slip" aria-label="Preview of the selected remittance" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section class="finish" aria-labelledby="h-get">
+      <h2 id="h-get">Download</h2>
+      <p id="summary"></p>
+      <div id="warn" class="alert" role="alert" hidden></div>
+      <button type="button" class="button" id="download">Download remittances</button>
+      <p id="done" role="status"></p>
+      <p class="quiet">The ZIP holds a PDF for each supplier, ready-to-paste email text and a summary CSV. If any supplier is left out, the ZIP also holds a list saying who and why. RemitSheet does not make payments or send emails.</p>
+      <div id="pro" hidden>
+        <p id="proText"></p>
+        <a class="button" id="buy" rel="noopener">Buy Pro</a>
+        <label>Licence key <input id="key" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="plain" id="activate">Use this key</button>
+      </div>
+      <p id="keyState" role="status"></p>
+    </section>
+  </div>
+
+  <section id="limits" aria-labelledby="h-limits">
+    <h2 id="h-limits">What it cannot do yet</h2>
+    <ul>
+      <li><strong>Letters:</strong> PDFs print names in Latin (including Polish, Czech, Turkish and Vietnamese), Greek and Cyrillic letters. Chinese, Japanese, Korean, Arabic, Hebrew, Thai and Indian scripts are not supported. A supplier it cannot print is left out and named on screen and in the ZIP.</li>
+      <li><strong>Real exports:</strong> how Xero labels credit notes in the export is assumed. Check any supplier that has one.</li>
+      <li><strong>Files:</strong> CSV only, not Excel.</li>
+      <li><strong>Sums:</strong> it adds up bills. It does not work out tax, exchange rates or bank fees, and it never rounds.</li>
+    </ul>
+  </section>
+
+  <section id="help" aria-labelledby="h-help">
+    <h2 id="h-help">Help test it</h2>
+    <p class="quiet">Tell us what was wrong, missing or useful: <a href="mailto:somanidarshil1104@gmail.com?subject=RemitSheet%20beta%20feedback">somanidarshil1104@gmail.com</a>, or <a href="https://github.com/06CLAYTON90/skill-desk/issues">open a GitHub issue</a>. Issues are public, so do not put supplier or bill details there.</p>
+    <p class="quiet">The most useful thing you can send is an anonymised copy of a real export. This button makes one from the file you loaded, up to 40 rows. It keeps the column headings, currency, type and status, and replaces every other letter and digit at random, except zeros. Text length and punctuation stay the same.</p>
+    <button type="button" class="button" id="anonymise" disabled>Make an anonymised copy</button>
+    <p id="anonDone" role="status"></p>
+    <p class="quiet">Nothing is sent for you. Check the copy, then email it if you are allowed to share it.</p>
+  </section>
+</main>
+<footer><p>RemitSheet is independent and is not affiliated with Xero. Made by Darshil Somani. <a href="../privacy.html">Privacy</a>, <a href="../terms.html">terms</a>. PDFs may include Noto Sans, used under the <a href="fonts/OFL.txt">SIL Open Font License</a>. This page uses no analytics or cookies.</p></footer>
+<script src="core.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
