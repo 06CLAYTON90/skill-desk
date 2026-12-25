@@ -103,7 +103,11 @@ function badNameReason(name: string): string | null {
   return null;
 }
 
+// Skills and sub-agents use different names for the same tool lists.
+const OTHER_KIND: Record<string, string> = { tools: 'allowed-tools', 'allowed-tools': 'tools' };
+
 function suggestField(field: string, known: string[]): string | null {
+  if (known.includes(OTHER_KIND[field])) return OTHER_KIND[field];
   const norm = (s: string) => s.toLowerCase().replace(/[-_]/g, '');
   const hit = known.find(k => norm(k) === norm(field));
   if (hit && hit !== field) return hit;

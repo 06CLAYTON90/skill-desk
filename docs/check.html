@@ -68,6 +68,8 @@ footer { font-size:14px; border-top:1px solid var(--line); padding-top:18px; mar
 </ol>
 <p class="muted">Based on the <a href="https://code.claude.com/docs/en/skills">Claude Code skills documentation</a>, read in December 2026.</p>
 
+<p>Skill loads but a setting does nothing? See <a href="skill-settings-ignored.html">settings Claude Code ignores</a>.</p>
+
 <h2>How the overlap score works</h2>
 <p>The checker compares the name and description of every pair of skills. Rare words count more than common ones, and simple word forms are joined. 45 or more is marked high, 28 to 44 possible. It compares words, not meaning, so it can miss two skills that describe the same job differently. It is tuned for English.</p>
 
@@ -79,6 +81,6 @@ Made by Darshil Somani. <a href="index.html">Skill Desk</a> · <a href="privacy.
 This site uses no analytics, cookies or trackers. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
 </footer>
 </main>
-<script src="check.js"></script>
+<script src="check.js?v=2"></script>
 </body>
 </html>

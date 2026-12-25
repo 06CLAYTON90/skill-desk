@@ -129,3 +129,13 @@ test('new-name validation', () => {
   assert.equal(isValidNewName('Code Reviewer'), false);
   assert.equal(isValidNewName('a--b'), false);
 });
+
+test('names the right field when skill and sub-agent settings are mixed up', () => {
+  const hint = (kind: 'skill' | 'agent', field: string) => lint({
+    kind, fileName: kind === 'skill' ? 'SKILL.md' : 'a.md', text: `---\nname: a\ndescription: b\n${field}: Read\n---\nSteps\n`,
+  }).find(f => f.field === field)?.message ?? '';
+  assert.match(hint('skill', 'tools'), /Did you mean "allowed-tools"/);
+  assert.match(hint('skill', 'disallowedTools'), /Did you mean "disallowed-tools"/);
+  assert.match(hint('agent', 'allowed-tools'), /Did you mean "tools"/);
+  assert.match(hint('agent', 'disallowed-tools'), /Did you mean "disallowedTools"/);
+});

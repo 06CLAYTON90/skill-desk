@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Send one remittance advice for multiple bills in Xero (including foreign currency)</title>
+<meta name="description" content="How to send one remittance advice covering several bills in Xero, what to do when a batch payment is not possible, and a free option for foreign currency bills.">
+<link rel="canonical" href="https://06clayton90.github.io/skill-desk/remitsheet/xero-remittance-multiple-bills.html">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="guide.css?v=1">
+</head>
+<body>
+<header><p class="brand"><a href="./">RemitSheet</a></p></header>
+<main><article>
+<h1>One remittance advice for several bills in Xero</h1>
+<p class="lead">If you paid the bills as a batch payment, Xero already does this. If you paid them one by one, or in a foreign currency, it sends one remittance per payment. Here are the steps for each case.</p>
+
+<h2>Which method fits</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">How you paid</th><th scope="col">What Xero gives you</th></tr></thead>
+<tbody>
+<tr><td>Batch payment, in your base currency</td><td>One PDF per supplier, listing every bill in the batch</td></tr>
+<tr><td>Separate payments</td><td>One remittance for each payment</td></tr>
+<tr><td>Foreign currency bills</td><td>Batch payments are not available, so one remittance for each payment</td></tr>
+</tbody></table></div>
+
+<h2>Paid as a batch payment</h2>
+<ol>
+<li>In the <strong>Accounting</strong> menu, select <strong>Bank accounts</strong>, then the account you paid from.</li>
+<li>Open the payment. A batch is called <strong>Payment: multiple items</strong>.</li>
+<li>Click <strong>Send Remittance</strong>, check the email addresses, then click <strong>Send</strong>.</li>
+</ol>
+<p>The sales and purchases user role cannot send remittances for batch payments.</p>
+
+<h2>Paid one bill at a time</h2>
+<ol>
+<li>In the <strong>Purchases</strong> menu, select <strong>Bills</strong> and open the paid bill.</li>
+<li>Click the <strong>Payment</strong> link.</li>
+<li>Click <strong>Options</strong>, then <strong>Send Remittance</strong>, or <strong>View Remittance (PDF)</strong> to save a copy.</li>
+</ol>
+<p>You repeat this for every payment. In April 2026, Xero staff said that sending several at once without a batch payment <a href="https://productideas.xero.com/forums/967139-purchase-orders-bills-inventory/suggestions/46898875-remittance-advice-send-multiple-advices-without">was not in the direct pipeline yet</a>. You can vote for it on that page.</p>
+
+<h2>Foreign currency bills</h2>
+<p>Xero's help says batch payments can only be made in your organisation's base currency. If you pay an overseas supplier for ten bills in one transfer, Xero cannot produce a single remittance from a batch. You can send ten, write one by hand, or build one from the bills export.</p>
+
+<div class="try">
+<p><strong>Build one from the bills export, free</strong></p>
+<p>RemitSheet reads the CSV you export from Xero and makes one PDF per supplier and currency. The file stays in your browser. You send the PDFs yourself.</p>
+<ol>
+<li>In Xero, open <strong>Bills</strong>, pick the <strong>Awaiting payment</strong> tab, and export the bills from the menu icon. This works best just before you record the payments.</li>
+<li>Load the CSV and untick any bill you are not paying.</li>
+<li>Compare each remittance with your bills, then download the PDFs.</li>
+</ol>
+<p><a class="button" href="./">Open RemitSheet</a></p>
+<p>It is a beta. It follows Xero's published export format and has not yet been checked against a real export.</p>
+</div>
+
+<h2>If the bills are already paid</h2>
+<p>Export the <strong>Paid</strong> tab instead and choose "amount already paid" in RemitSheet. The export gives the total paid on each bill, not each payment. A bill paid in two parts will show both parts added together, so change the amount if the remittance is for one of them.</p>
+
+<h2>If you want it fully automatic</h2>
+<p>RemitSheet does not connect to Xero or send email. If you want a remittance emailed after each payment, you need a connected app. The Xero App Store lists several, most of them paid.</p>
+
+<p class="quiet">Steps are based on Xero Central's articles on <a href="https://central.xero.com/0/article/Email-a-remittance-advice">sending a remittance advice</a> and <a href="https://central.xero.com/0/article/Pay-multiple-bills">paying multiple bills</a>, read in December 2026. Menus can change.</p>
+</article></main>
+<footer><p>RemitSheet is independent and is not affiliated with Xero. <a href="../privacy.html">Privacy</a>, <a href="../terms.html">terms</a>. This page uses no analytics or cookies.</p></footer>
+</body>
+</html>

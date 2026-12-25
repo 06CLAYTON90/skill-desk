@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Claude Code skill settings ignored? Check SKILL.md for these mistakes</title>
+<meta name="description" content="Claude Code loads a skill even when a setting in SKILL.md is misspelled, and shows no warning. The common mistakes, with fixes, and a free way to check a whole folder.">
+<link rel="canonical" href="https://06clayton90.github.io/skill-desk/skill-settings-ignored.html">
+<link rel="icon" href="icon.png">
+<style>
+:root { --ink:#16202e; --muted:#55606e; --line:#e3e7ec; --accent:#2456b8; --bg:#fafbfc; --card:#fff; --code:#eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e6eaf0; --muted:#a3adba; --line:#2b3440; --accent:#8ab4ff; --bg:#11161d; --card:#181f29; --code:#222b37; } }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:820px; margin:0 auto; padding:48px 20px 64px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 10px; }
+h2 { font-size:21px; margin:40px 0 8px; }
+h3 { font-size:17px; margin:26px 0 6px; }
+.lede { font-size:19px; margin:0 0 20px; }
+.muted, footer { color:var(--muted); }
+a { color:var(--accent); }
+code { background:var(--code); padding:1px 5px; border-radius:4px; font-size:.92em; }
+li { margin-bottom:6px; }
+.tool, #results { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+#results { margin-top:20px; overflow-wrap:anywhere; }
+#results:focus { outline:none; }
+#results h2 { margin-top:0; }
+.btn { display:inline-block; margin:4px 10px 4px 0; padding:10px 18px; border-radius:8px; border:1px solid var(--accent); background:none; color:var(--accent); font:inherit; font-weight:600; cursor:pointer; }
+.btn.primary { background:var(--accent); color:var(--bg); }
+.btn:focus-visible, input:focus-visible + .btn, textarea:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.hide { position:absolute; width:1px; height:1px; opacity:0; }
+textarea { width:100%; min-height:150px; margin:8px 0; padding:10px; font:14px/1.5 ui-monospace,Consolas,monospace; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px 8px 0; border-bottom:1px solid var(--line); overflow-wrap:normal; }
+.file { font-weight:600; margin:14px 0 2px; }
+footer { font-size:14px; border-top:1px solid var(--line); padding-top:18px; margin-top:48px; }
+@media (max-width:600px) { h1 { font-size:25px; } }
+</style>
+<style>pre { background:var(--code); padding:14px 16px; border-radius:8px; overflow-x:auto; } pre code { background:none; padding:0; } .btn { text-decoration:none; }</style>
+</head>
+<body>
+<main>
+<h1>Claude Code is ignoring a setting in my skill</h1>
+<p class="lede">A misspelled setting in <code>SKILL.md</code> does not stop the skill loading. The setting is dropped and nothing on screen says so.</p>
+<p>This skill loads, but both of its extra settings do nothing:</p>
+<pre><code>---
+name: invoice
+description: Creates PDF invoices from an order spreadsheet
+allowed-tool: Read
+modle: haiku
+---</code></pre>
+<p>The correct names are <code>allowed-tools</code> and <code>model</code>. One user has <a href="https://github.com/anthropics/claude-code/issues/115035">asked for a warning</a>. That request was open in December 2026.</p>
+<p><a class="btn primary" href="check.html">Check your skills folder</a></p>
+<p class="muted">Free, runs in your browser, and nothing is uploaded.</p>
+
+<h2>Mistakes worth checking first</h2>
+<ul>
+<li><strong>Skill and sub-agent settings mixed up.</strong> Skills use <code>allowed-tools</code>. Sub-agents use <code>tools</code> and <code>disallowedTools</code>.</li>
+<li><strong>An unquoted colon.</strong> <code>description: Writes notes: features and fixes</code> is not valid YAML. Put the whole value in quotes.</li>
+<li><strong>Quoted true or false.</strong> Write <code>user-invocable: false</code>, not <code>user-invocable: "false"</code>.</li>
+<li><strong>A blank line or text before the first <code>---</code>.</strong> It must be the first line of the file.</li>
+<li><strong>The wrong file name.</strong> It must be <code>SKILL.md</code>, inside its own folder.</li>
+<li><strong>Both switches off.</strong> <code>user-invocable: false</code> with <code>disable-model-invocation: true</code> leaves no way to start the skill.</li>
+</ul>
+
+<h2>Catch them while you type</h2>
+<p><a href="index.html">Skill Desk</a> is a VS Code extension that marks these on the line, with a suggested name for a misspelled setting. That part is free.</p>
+<p>To check skills in a build pipeline instead, there are free command-line linters, such as <a href="https://github.com/skillland-io/skill-validator">skill-validator</a> and <a href="https://github.com/Sagargupta16/skillcheck">skillcheck</a>. We did not make them and have not tested them.</p>
+
+<h2>The settings look right but the skill still does not start</h2>
+<p>That is usually the description, or another skill claiming the same request. Use the <a href="check.html">checklist</a>.</p>
+<footer>
+Made by Darshil Somani. <a href="index.html">Skill Desk</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/06CLAYTON90/skill-desk">Source</a><br>
+This site uses no analytics, cookies or trackers. An independent tool, not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
+</footer>
+</main>
+</body>
+</html>
