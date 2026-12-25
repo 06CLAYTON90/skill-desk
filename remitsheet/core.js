@@ -159,15 +159,17 @@
     if (style === 'ambiguous') return { bills: [], problems: ['Amounts such as "1.234" can be read two ways. Choose whether this file uses a dot or a comma for decimals.'], notes, style, needDecimal: true };
 
     const hasLines = LINE_COLUMNS.some(c => header.includes(c));
-    const byKey = new Map(), clashes = new Map(), bills = [], skipped = { sales: 0, inactive: 0, blank: 0 };
+    const byKey = new Map(), clashes = new Map(), bills = [], skipped = { sales: 0, inactive: 0, blank: 0 }, advances = new Set();
     body.forEach((r, i) => {
       const rowNo = headerIndex + i + 2;
       const supplier = at(r, 'supplier').replace(/\s+/g, ' ');
       const number = at(r, 'number');
-      if (/^sales/i.test(at(r, 'type')) || /^accrec$/i.test(at(r, 'type'))) { skipped.sales++; return; }
+      if (/^(sales|accrec|receive)/i.test(at(r, 'type'))) { skipped.sales++; return; }
       if (/^(draft|voided|deleted|awaiting approval|submitted)$/i.test(at(r, 'status'))) { skipped.inactive++; return; }
       const raw = { total: at(r, 'total'), paid: at(r, 'paid'), due: at(r, 'due') };
       if (!supplier || /^(grand )?total\b/i.test(supplier)) { skipped.blank++; return; }
+      // Money already paid to the supplier, not a bill. Xero exports these in the same file.
+      if (/pre-?payment|over-?payment/i.test(at(r, 'type'))) { advances.add(supplier); return; }
       const currency = (at(r, 'currency') || opts.currency || '').toUpperCase();
       if (!isCurrency(currency)) { problems.push(`Row ${rowNo}: "${currency}" is not a currency code this tool knows. Use a code such as EUR.`); return; }
       const v = {};
@@ -204,6 +206,7 @@
     const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     if (skipped.sales) notes.push(`Left out ${count(skipped.sales, 'sales invoice row', 'sales invoice rows')}.`);
     if (skipped.inactive) notes.push(`Left out ${count(skipped.inactive, 'draft, unapproved or voided row', 'draft, unapproved or voided rows')}.`);
+    if (advances.size) notes.unshift(`Left out prepayments or overpayments for ${[...advances].join(', ')}. They are not bills. If you used one against a bill, change that bill's amount to what you paid.`);
     if (!bills.length && !problems.length) problems.push('No bills were found in this file.');
     return { bills, problems, notes: [...new Set(notes)], style, hasLines, conflicts: [...clashes.values()] };
   }
