@@ -35,7 +35,7 @@ footer { font-size:14px; border-top:1px solid var(--line); padding-top:18px; mar
 <body>
 <main>
 <h1>Privacy policy</h1>
-<p class="muted">Last updated: 24 December 2026. Applies to Skill Desk and this website. Contact: Darshil Somani, <a href="mailto:somanidarshil1104@gmail.com">somanidarshil1104@gmail.com</a>.</p>
+<p class="muted">Last updated: 25 December 2026. Applies to Skill Desk, CacheCull and this website. Contact: Darshil Somani, <a href="mailto:somanidarshil1104@gmail.com">somanidarshil1104@gmail.com</a>.</p>
 <h2>This website</h2>
 <p>No analytics, cookies, trackers, or third-party scripts or fonts. The host, GitHub Pages, keeps standard server logs, including IP addresses, under GitHub's own privacy statement.</p>
 <p>The <a href="check.html">skill checker</a> reads the files you choose inside your browser. They are not uploaded or stored.</p>
@@ -49,12 +49,15 @@ footer { font-size:14px; border-top:1px solid var(--line); padding-top:18px; mar
 <li><strong>Stored on your computer:</strong> the key, in VS Code's encrypted secret storage, and the date and result of the last check. "Skill Desk: Remove Pro License Key" deletes both.</li>
 <li><strong>Not anonymised:</strong> the key is linked to your purchase at Polar.</li>
 </ul>
+<h2>CacheCull</h2>
+<p>CacheCull runs on your computer and has no telemetry. It reads folder names, sizes and dates to find what can be recreated, and that information stays on your computer.</p>
+<p>Its one network request is the Pro license check: when you enter a key, and about once every 7 days after that. It sends the key and CacheCull's store and product IDs to Polar at api.polar.sh, as described above. The key and the last result are kept in a file in your Windows user profile, which is not encrypted. <code>cachecull licence remove</code> deletes it. Without a key, CacheCull never uses the network.</p>
 <h2>When you buy</h2>
 <p>Polar handles checkout, payment, receipts and tax. We receive your order details from Polar (name, email address, country and what you bought) and use them only to deliver your license, answer support requests and process refunds. We never see your card details. We do not sell or share your information or send marketing email.</p>
 <h2>Your rights</h2>
 <p>To see, correct or delete what we hold about you, email <a href="mailto:somanidarshil1104@gmail.com">somanidarshil1104@gmail.com</a>. We answer within 30 days.</p>
 <footer>
-<a href="index.html">Back to Skill Desk</a>
+<a href="index.html">Skill Desk</a> · <a href="cachecull/">CacheCull</a>
 </footer>
 </main>
 </body>
