@@ -215,7 +215,11 @@ function badNameReason(name) {
         return 'contains two spaces in a row';
     return null;
 }
+// Skills and sub-agents use different names for the same tool lists.
+const OTHER_KIND = { tools: 'allowed-tools', 'allowed-tools': 'tools' };
 function suggestField(field, known) {
+    if (known.includes(OTHER_KIND[field]))
+        return OTHER_KIND[field];
     const norm = (s) => s.toLowerCase().replace(/[-_]/g, '');
     const hit = known.find(k => norm(k) === norm(field));
     if (hit && hit !== field)
