@@ -97,7 +97,7 @@
     } }), copied));
   }
   const groups = () => (result ? C.group(result.bills, basis()) : []);
-  const today = () => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-'); };
+  const isoDay = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'), today = () => isoDay(new Date());
   const niceDate = v => { if (!v) return ''; const [y, m, d] = v.split('-').map(Number); return `${d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`; };
   const info = () => ({ company: $('company').value.trim(), address: $('address').value.trim(), contact: $('contact').value.trim(), date: niceDate($('date').value), reference: $('reference').value.trim(), note: $('note').value.trim(), logo, footer: CFG.checkoutUrl && !pro ? 'Made with RemitSheet' : '' });
 
@@ -199,7 +199,7 @@
     try { saved ? localStorage.setItem('remit-licence', JSON.stringify(saved)) : localStorage.removeItem('remit-licence'); } catch {}
     $('keyState').textContent = reply === 'valid' ? 'Pro is on.'
       : reply === 'invalid' ? (had ? 'Your Pro licence is no longer active. If you did not cancel, check your payment method in the Polar customer portal.' : 'That key was not accepted. Copy it again from your purchase email.')
-      : pro ? `The licence service could not be reached. Pro stays on until ${new Date(r.until).toLocaleDateString()}.` : 'The licence service could not be reached. Check your connection and try again.';
+      : pro ? `The licence service could not be reached. Pro stays on until ${niceDate(isoDay(new Date(r.until)))}.` : 'The licence service could not be reached. Check your connection and try again.';
     refresh();
   }
   if (CFG.checkoutUrl) {
