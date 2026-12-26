@@ -55,7 +55,7 @@
     paid: ['invoiceamountpaid', 'amountpaid', 'paid', 'paidamount', 'paymentamount'],
     due: ['invoiceamountdue', 'amountdue', 'due', 'balance', 'openbalance', 'balancedue', 'outstanding'],
     currency: ['currency', 'currencycode', 'curr'],
-    type: ['type', 'transactiontype', 'invoicetype'],
+    type: ['type', 'transactiontype', 'invoicetype', 'source'],
     status: ['status']
   };
   const LINE_COLUMNS = ['lineamount', 'unitamount', 'quantity', 'accountcode', 'inventoryitemcode'];
@@ -147,6 +147,8 @@
     const body = rows.slice(headerIndex + 1);
     const at = (r, f) => (map[f] >= 0 ? clean(r[map[f]]) : '');
     const problems = [], notes = [];
+    // Xero's aged reports list bills under each supplier's name and carry no currency, so they cannot be read safely.
+    if (map.supplier < 0 && header.includes('invoicereference') && header.includes('duedate')) return { bills: [], problems: ['This looks like an aged payables report, which has no supplier or currency column. In Xero, open your bills list and use Export bills instead.'], notes, style: '.' };
     if (map.supplier < 0) problems.push('Choose the column that holds the supplier name.');
     if (map.number < 0) problems.push('Choose the column that holds the bill number.');
     if (map.total < 0 && map.paid < 0 && map.due < 0) problems.push('Choose at least one amount column.');
@@ -164,7 +166,7 @@
       const rowNo = headerIndex + i + 2;
       const supplier = at(r, 'supplier').replace(/\s+/g, ' ');
       const number = at(r, 'number');
-      if (/^(sales|accrec|receive)/i.test(at(r, 'type'))) { skipped.sales++; return; }
+      if (/^(sales|accrec|receiv)/i.test(at(r, 'type'))) { skipped.sales++; return; }
       if (/^(draft|voided|deleted|awaiting approval|submitted)$/i.test(at(r, 'status'))) { skipped.inactive++; return; }
       const raw = { total: at(r, 'total'), paid: at(r, 'paid'), due: at(r, 'due') };
       if (!supplier || /^(grand )?total\b/i.test(supplier)) { skipped.blank++; return; }
@@ -207,6 +209,7 @@
     if (skipped.sales) notes.push(`Left out ${count(skipped.sales, 'sales invoice row', 'sales invoice rows')}.`);
     if (skipped.inactive) notes.push(`Left out ${count(skipped.inactive, 'draft, unapproved or voided row', 'draft, unapproved or voided rows')}.`);
     if (advances.size) notes.unshift(`Left out prepayments or overpayments for ${[...advances].join(', ')}. They are not bills. If you used one against a bill, change that bill's amount to what you paid.`);
+    if (map.currency < 0 && header.includes('source')) notes.push(`This looks like a Xero report without a currency column. Check that ${String(opts.currency).toUpperCase()} is each bill's own currency, or use Export bills, which lists it.`);
     if (!bills.length && !problems.length) problems.push('No bills were found in this file.');
     return { bills, problems, notes: [...new Set(notes)], style, hasLines, conflicts: [...clashes.values()] };
   }
