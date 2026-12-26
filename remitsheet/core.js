@@ -54,6 +54,7 @@
     total: ['total', 'invoicetotal', 'billtotal', 'totalamount', 'grosstotal', 'gross', 'amount', 'originalamount'],
     paid: ['invoiceamountpaid', 'amountpaid', 'paid', 'paidamount', 'paymentamount'],
     due: ['invoiceamountdue', 'amountdue', 'due', 'balance', 'openbalance', 'balancedue', 'outstanding'],
+    dueDate: ['duedate'],
     currency: ['currency', 'currencycode', 'curr'],
     type: ['type', 'transactiontype', 'invoicetype', 'source'],
     status: ['status']
@@ -138,6 +139,19 @@
     return (n < 0 ? '-' : '') + whole + (places ? '.' + s.slice(-places) : '');
   }
 
+  // ---------- Dates ----------
+  // Spells out a date such as 5/12/2026, but only when the file's other dates show which part is the day.
+  const DATE = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/, MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dateSpeller(values) {
+    let dayFirst = false, monthFirst = false;
+    values.forEach(v => { const m = DATE.exec(v); if (m) { if (m[1] > 12) dayFirst = true; if (m[2] > 12) monthFirst = true; } });
+    return v => {
+      const m = DATE.exec(v); if (!m || dayFirst === monthFirst) return v;
+      const [day, month] = (dayFirst ? [m[1], m[2]] : [m[2], m[1]]).map(Number);
+      return day >= 1 && day <= 31 && month >= 1 && month <= 12 ? `${day} ${MONTHS[month - 1]} ${m[3]}` : v;
+    };
+  }
+
   // ---------- Bills ----------
   // Joins split accents (e + accent) into one letter and drops invisible characters.
   const clean = v => String(v == null ? '' : v).normalize('NFC').replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').trim();
@@ -161,7 +175,8 @@
     if (style === 'ambiguous') return { bills: [], problems: ['Amounts such as "1.234" can be read two ways. Choose whether this file uses a dot or a comma for decimals.'], notes, style, needDecimal: true };
 
     const hasLines = LINE_COLUMNS.some(c => header.includes(c));
-    const byKey = new Map(), clashes = new Map(), bills = [], skipped = { sales: 0, inactive: 0, blank: 0 }, advances = new Set();
+    const dateAt = (r, f) => at(r, f).replace(/[T ]00:00(:00(\.0+)?)?Z?$/, ''), spell = dateSpeller(body.flatMap(r => [dateAt(r, 'date'), dateAt(r, 'dueDate')]));
+    const reused = new Map(), byKey = new Map(), clashes = new Map(), bills = [], skipped = { sales: 0, inactive: 0, blank: 0 }, advances = new Set();
     body.forEach((r, i) => {
       const rowNo = headerIndex + i + 2;
       const supplier = at(r, 'supplier').replace(/\s+/g, ' ');
@@ -184,11 +199,14 @@
         problems.push(`Row ${rowNo}: bill ${number} has no amount.`); return;
       }
       const credit = /credit/i.test(at(r, 'type'));
-      const date = at(r, 'date').replace(/[T ]00:00(:00(\.0+)?)?Z?$/, '');
-      const bill = { supplier, email: at(r, 'email'), number, date, currency, total: v.total, paid: v.paid, due: v.due, credit, row: rowNo };
+      const date = dateAt(r, 'date');
+      const bill = { supplier, email: at(r, 'email'), number, date: spell(date), dueDate: spell(dateAt(r, 'dueDate')), currency, total: v.total, paid: v.paid, due: v.due, credit, row: rowNo };
       if (credit) for (const f of ['total', 'paid', 'due']) if (bill[f] > 0) bill[f] = -bill[f];
       // Same supplier and bill number, whatever the currency, spacing or capitals.
-      const id = supplier.toLowerCase() + '\u0001' + number.toLowerCase().replace(/\s+/g, '');
+      const same = supplier.toLowerCase() + '\u0001' + number.toLowerCase().replace(/\s+/g, '');
+      // Xero users reuse references such as RENT every month, and give a credit note its bill's number.
+      // In an accounting export another date or type is therefore another document. A plain list still asks.
+      const id = hasLines ? [same, date, credit].join('\u0001') : same;
       const full = [currency, date, bill.total, bill.paid, bill.due, credit].join('\u0001');
       if (!byKey.has(id)) byKey.set(id, new Map());
       const seen = byKey.get(id);
@@ -201,6 +219,7 @@
         if (!clashes.has(id)) clashes.set(id, { supplier, number, bills: [...seen.values()], choice: null });
         clashes.get(id).bills.push(bill);
       } else if (seen.size) notes.push(`${supplier}: more than one bill has no number. Check that none is a repeat.`);
+      if (number) { if (!reused.has(same)) reused.set(same, { supplier, number, ids: new Set() }); reused.get(same).ids.add(id); }
       bill.lines = 1;
       seen.set(full, bill);
       bills.push(bill);
@@ -209,6 +228,9 @@
     if (skipped.sales) notes.push(`Left out ${count(skipped.sales, 'sales invoice row', 'sales invoice rows')}.`);
     if (skipped.inactive) notes.push(`Left out ${count(skipped.inactive, 'draft, unapproved or voided row', 'draft, unapproved or voided rows')}.`);
     if (advances.size) notes.unshift(`Left out prepayments or overpayments for ${[...advances].join(', ')}. They are not bills. If you used one against a bill, change that bill's amount to what you paid.`);
+    const shared = [...reused.values()].filter(x => x.ids.size > 1), used = [...new Set(bills.filter(b => b.credit && b.total && !b.paid && !b.due).map(b => b.supplier))];
+    if (shared.length) notes.push(`Read as separate bills, because the same number has different dates or one is a credit note: ${shared.map(x => `${x.supplier} (${x.number}, ${x.ids.size})`).join(', ')}. If one is a duplicate, leave it unticked.`);
+    if (used.length) notes.push(`Credit notes for ${used.join(', ')} are already used up. Xero has already taken them off the amount paid on the bills they were used against.`);
     if (map.currency < 0 && header.includes('source')) notes.push(`This looks like a Xero report without a currency column. Check that ${String(opts.currency).toUpperCase()} is each bill's own currency, or use Export bills, which lists it.`);
     if (!bills.length && !problems.length) problems.push('No bills were found in this file.');
     return { bills, problems, notes: [...new Set(notes)], style, hasLines, conflicts: [...clashes.values()] };
@@ -228,6 +250,15 @@
     if (bills.some(b => b.due)) return 'due';
     if (bills.some(b => b.paid)) return 'paid';
     return 'total';
+  }
+  // An export gives the running total paid on each bill, not separate payments or their dates.
+  // So paid amounts are history: they must not be presented as one payment unless the user says so.
+  const isHistory = (bills, basis) => basis !== 'due' && bills.some(b => b.paid && (b.total !== null || b.due !== null));
+  // Which bills start ticked. Bills with a repeated number keep the user's own choice.
+  function startSelection(result, basis) {
+    const asked = new Set(result.conflicts.flatMap(c => c.bills)), history = isHistory(result.bills, basis);
+    result.bills.forEach(b => { if (!asked.has(b)) b.include = !history; });
+    return history;
   }
   const amountFor = (b, basis) => { const v = b[basis]; return v == null ? 0 : v; };
 
@@ -488,5 +519,5 @@
     });
   }
 
-  return { parseCsv, guessColumns, findHeader, decimalStyle, toMinor, formatMinor, readBills, defaultBasis, amountFor, group, emailText, summaryCsv, leftOutText, isCurrency, licenceState, licenceStale, buildPdf, zip, fileNames, unsupported, needsFonts, readFont, resolve, heldKeys, groupKey, anonymise, clean, decimalsFor };
+  return { parseCsv, guessColumns, findHeader, decimalStyle, toMinor, formatMinor, readBills, defaultBasis, isHistory, startSelection, amountFor, group, emailText, summaryCsv, leftOutText, isCurrency, licenceState, licenceStale, buildPdf, zip, fileNames, unsupported, needsFonts, readFont, resolve, heldKeys, groupKey, anonymise, clean, decimalsFor };
 });

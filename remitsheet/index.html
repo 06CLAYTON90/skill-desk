@@ -14,7 +14,7 @@
   <p class="brand">RemitSheet <span class="tag">Free beta</span></p>
   <h1>Turn a bills export into one remittance per supplier</h1>
   <p class="lead">Load the CSV you export from Xero. Each supplier gets a single PDF listing every bill you paid, in the currency you paid it. The file is read in your browser and is never uploaded.</p>
-  <p class="beta"><strong>This is a beta.</strong> It follows Xero's published export format but has not yet been checked against a real Xero export. Compare every remittance with your bills before you send it. <a href="#limits">What it cannot do yet</a></p>
+  <p class="beta"><strong>This is a beta.</strong> It has been checked against two genuine exports from Xero's demo company, one of unpaid bills and one of paid bills, all in US dollars. Compare every remittance with your bills before you send it. <a href="#limits">What it cannot do yet</a></p>
 </header>
 <main>
   <section id="load" aria-labelledby="h-load">
@@ -60,7 +60,8 @@
 
     <section aria-labelledby="h-pay">
       <h2 id="h-pay">What you paid</h2>
-      <label class="inline">Show each bill's <select id="basis"><option value="due">amount due (paying it now)</option><option value="paid">amount already paid</option><option value="total">full total</option></select></label>
+      <label class="inline">Show each bill's <select id="basis"><option value="due">amount due (paying it now)</option><option value="paid">amount paid so far</option><option value="total">full total</option></select></label>
+      <p id="basisNote" class="quiet" role="status"></p>
       <ul id="notes" class="quiet"></ul>
       <div class="split">
         <div id="suppliers"></div>
@@ -89,7 +90,8 @@
     <h2 id="h-limits">What it cannot do yet</h2>
     <ul>
       <li><strong>Letters:</strong> PDFs print names in Latin (including Polish, Czech, Turkish and Vietnamese), Greek and Cyrillic letters. Chinese, Japanese, Korean, Arabic, Hebrew, Thai and Indian scripts are not supported. A supplier it cannot print is left out and named on screen and in the ZIP.</li>
-      <li><strong>Real exports:</strong> how Xero labels credit notes in the export is assumed. Check any supplier that has one. Prepayments and overpayments are left out and named.</li>
+      <li><strong>Payments:</strong> Xero's bills export shows how much of each bill has been paid, but not when or in how many payments. For paid bills you tick the ones that belong to a payment and enter its date.</li>
+      <li><strong>Not yet seen in a real export:</strong> bills in a foreign currency, prepayments, overpayments and credit notes that are still open. Prepayments and overpayments are left out and named. Check any supplier that has one of these.</li>
       <li><strong>Files:</strong> CSV only, not Excel. Use Export bills in Xero. Aged payables reports cannot be read, because they do not list each bill's supplier and currency in columns.</li>
       <li><strong>Sums:</strong> it adds up bills. It does not work out tax, exchange rates or bank fees, and it never rounds.</li>
     </ul>
@@ -105,8 +107,8 @@
   </section>
 </main>
 <footer><p>RemitSheet is independent and is not affiliated with Xero. Made by Darshil Somani. <a href="../privacy.html">Privacy</a>, <a href="../terms.html">terms</a>. PDFs may include Noto Sans, used under the <a href="fonts/OFL.txt">SIL Open Font License</a>. This page uses no analytics or cookies.</p></footer>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
