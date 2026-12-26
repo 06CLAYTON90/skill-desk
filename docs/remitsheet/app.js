@@ -2,7 +2,7 @@
   'use strict';
   const C = window.RemitCore, CFG = window.REMIT_CONFIG, $ = id => document.getElementById(id);
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
-  const FIELDS = [['supplier', 'Supplier'], ['number', 'Bill number'], ['date', 'Bill date'], ['total', 'Bill total'], ['paid', 'Amount paid'], ['due', 'Amount due'], ['currency', 'Currency'], ['email', 'Supplier email'], ['type', 'Type'], ['status', 'Status']];
+  const FIELDS = [['supplier', 'Supplier'], ['number', 'Bill number'], ['date', 'Bill date'], ['dueDate', 'Due date'], ['total', 'Bill total'], ['paid', 'Amount paid'], ['due', 'Amount due'], ['currency', 'Currency'], ['email', 'Supplier email'], ['type', 'Type'], ['status', 'Status']];
   let fonts = null, fontState = '', delimiter = ',';
   let rows = null, headerAt = 0, map = {}, result = null, logo = null, selected = '', pro = false, saved = null;
   const keyOf = C.groupKey;
@@ -30,8 +30,18 @@
     fail(result.problems);
     if (result.problems.length) { $('columns').open = true; $('work').hidden = true; return; }
     if (resetBasis) $('basis').value = C.defaultBasis(result.bills);
+    select();
     $('notes').replaceChildren(...result.notes.slice(0, 12).map(n => el('li', { textContent: n })), ...(result.notes.length > 12 ? [el('li', { textContent: `${result.notes.length - 12} more like these.` })] : []));
     $('work').hidden = false; selected = ''; conflicts(); suppliers(); refresh();
+  }
+
+  // Paid amounts are history, so nothing is ticked and no payment date is assumed. Unpaid bills start ticked.
+  let history = false;
+  function select() {
+    history = C.startSelection(result, basis());
+    $('date').value = history ? '' : today();
+    $('basisNote').textContent = history ? 'Xero gives the total paid on each bill so far. It does not say when, or in how many payments. Tick only the bills covered by one payment, correct any amount that was paid in parts, and enter that payment\'s date above.'
+      : basis() === 'due' ? 'These bills are ticked as if you are paying them all now. Untick any this payment does not cover.' : '';
   }
 
   // A repeated bill number needs a choice. Nothing is chosen for the user.
@@ -79,14 +89,15 @@
       inp.setAttribute('aria-label', `Amount for bill ${b.number || i + 1} in ${b.currency}`);
       tick.onchange = () => { b.include = tick.checked; refresh(d); };
       inp.oninput = () => { const v = C.toMinor(inp.value, '.', b.currency); b.bad = v === null || Number.isNaN(v); inp.setAttribute('aria-invalid', b.bad); if (!b.bad) b.amount = v; refresh(d); };
-      return el('div', { className: 'bill' }, tick, el('label', { htmlFor: id }, b.number || 'No number', el('small', { textContent: [b.date, b.total == null ? '' : 'bill total ' + C.formatMinor(b.total, b.currency), clash ? 'repeated number, choose above' : ''].filter(Boolean).join(', ') })), inp);
-    }), el('div', { className: 'tools' }, el('button', { type: 'button', className: 'plain', textContent: 'Copy email text', onclick: async () => {
+      return el('div', { className: 'bill' }, tick, el('label', { htmlFor: id }, b.number || 'No number', el('small', { textContent: [b.date, b.dueDate ? 'due ' + b.dueDate : '', b.credit ? 'credit note' : '', b.total == null ? '' : 'bill total ' + C.formatMinor(b.total, b.currency), clash ? 'repeated number, choose above' : ''].filter(Boolean).join(', ') })), inp);
+    }), el('div', { className: 'tools' }, ...[['Tick all', true], ['Untick all', false]].map(([label, on]) => el('button', { type: 'button', className: 'plain', textContent: label, onclick: () => d.querySelectorAll('.bill input[type=checkbox]:not(:disabled)').forEach(x => { if (x.checked !== on) { x.checked = on; x.onchange(); } }) })), el('button', { type: 'button', className: 'plain', textContent: 'Copy email text', onclick: async () => {
       if (C.heldKeys(result.conflicts).has(d.dataset.key)) { copied.textContent = 'Settle the repeated bill number first.'; return; }
       const g = groups().find(g => keyOf(g) === d.dataset.key); if (!g) { copied.textContent = 'Tick at least one bill first.'; return; }
       try { await navigator.clipboard.writeText(C.emailText(g, info())); copied.textContent = 'Email text copied.'; } catch { copied.textContent = 'Your browser blocked copying. The text is also in the ZIP.'; }
     } }), copied));
   }
   const groups = () => (result ? C.group(result.bills, basis()) : []);
+  const today = () => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-'); };
   const niceDate = v => { if (!v) return ''; const [y, m, d] = v.split('-').map(Number); return `${d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`; };
   const info = () => ({ company: $('company').value.trim(), address: $('address').value.trim(), contact: $('contact').value.trim(), date: niceDate($('date').value), reference: $('reference').value.trim(), note: $('note').value.trim(), logo, footer: CFG.checkoutUrl && !pro ? 'Made with RemitSheet' : '' });
 
@@ -94,7 +105,7 @@
   function refresh() {
     if (!result) return;
     const held = C.heldKeys(result.conflicts), all = groups(), byKey = new Map(all.map(g => [keyOf(g), g]));
-    document.querySelectorAll('.supplier').forEach(d => { const g = byKey.get(d.dataset.key); d.sum.textContent = held.has(d.dataset.key) ? 'Needs a choice' : g ? `${g.currency} ${C.formatMinor(g.total, g.currency)}` : 'Nothing to pay'; });
+    document.querySelectorAll('.supplier').forEach(d => { const g = byKey.get(d.dataset.key); d.sum.textContent = held.has(d.dataset.key) ? 'Needs a choice' : g ? `${g.currency} ${C.formatMinor(g.total, g.currency)}` : 'Nothing ticked'; });
     const free = all.filter(g => !held.has(keyOf(g))), ready = free.filter(g => g.total > 0), negative = free.filter(g => g.total <= 0), onSale = !!CFG.checkoutUrl;
     const bad = result.bills.filter(b => b.bad && b.include !== false), over = onSale && !pro && ready.length > CFG.freeSuppliers;
     const waiting = [...held].map(k => { const b = result.bills.find(b => keyOf(b) === k); return all.find(g => keyOf(g) === k) || { supplier: b.supplier, currency: b.currency, total: 0 }; });
@@ -110,12 +121,13 @@
     if (unread.length) w.push(`${unread.length} ${unread.length === 1 ? 'supplier' : 'suppliers'} will be left out, because the supplier name or a bill number uses letters the PDF cannot print yet: ${unread.map(g => g.supplier).join(', ')}.`);
     if (mine.length) w.push(`Your details use letters the PDF cannot print yet: ${[...new Set(mine)].join(' ')}. Replace them before downloading.`);
     if (negative.length) w.push(`Credits are equal to or larger than the bills, so there is nothing to remit: ${negative.map(g => g.supplier).join(', ')}.`);
+    if (history && !i.date) w.push('Enter the payment date. Xero\'s bills export does not include it.');
     if (!i.company) w.push('Add your company name so suppliers know who paid them.');
     const out = ready.filter(g => !unread.includes(g));
     $('warn').textContent = w.join('\n'); $('warn').hidden = !w.length;
     const totals = new Map(); out.forEach(g => totals.set(g.currency, (totals.get(g.currency) || 0) + g.total));
     $('summary').textContent = out.length ? `${out.length} ${out.length === 1 ? 'remittance' : 'remittances'}, ${[...totals].map(([c, n]) => c + ' ' + C.formatMinor(n, c)).join(', ')}.` : 'No bills are selected.';
-    $('download').disabled = !out.length || loading || !!bad.length || !!mine.length || !i.company || over;
+    $('download').disabled = !out.length || loading || !!bad.length || !!mine.length || !i.company || (history && !i.date) || over;
     $('pro').hidden = !onSale || pro;
     $('proText').textContent = !over ? `Pro makes any number of remittances per file and removes the footer line${CFG.price ? ', at ' + CFG.price : ''}.` : `The free version covers ${CFG.freeSuppliers} remittances per file and this file has ${ready.length}. Untick some, or use Pro for any number${CFG.price ? ' at ' + CFG.price : ''}.`;
     const leftOut = [...waiting.map(group => ({ group, reason: 'a bill number is repeated and you have not chosen what to do with it. The amount counts every copy' })), ...unread.map(group => ({ group, reason: 'the supplier name or a bill number uses letters the PDF cannot print yet' })), ...negative.map(group => ({ group, reason: 'credits are equal to or larger than the bills' }))];
@@ -161,10 +173,10 @@
   $('forget').onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('remit-')).forEach(k => localStorage.removeItem(k)); } catch {} ['company', 'address', 'contact', 'note'].forEach(f => { $(f).value = ''; }); $('forgot').textContent = 'Saved details removed.'; refresh(); };
   $('file').onchange = e => { open(e.target.files[0]); e.target.value = ''; };
   ['dragover', 'dragleave', 'drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('over', t === 'dragover'); if (t === 'drop') open(e.dataTransfer.files[0]); }));
-  $('basis').onchange = () => { result.bills.forEach(b => { delete b.amount; delete b.bad; }); suppliers(); refresh(); };
+  $('basis').onchange = () => { result.bills.forEach(b => { delete b.amount; delete b.bad; }); select(); suppliers(); refresh(); };
   $('currency').oninput = () => read(true); $('decimal').onchange = () => read(true);
   ['company', 'address', 'contact', 'reference', 'note', 'date'].forEach(f => { $(f).addEventListener('input', () => { refresh(); try { if (['company', 'address', 'contact', 'note'].includes(f)) localStorage.setItem('remit-' + f, $(f).value); } catch {} }); try { if (f !== 'date') $(f).value = localStorage.getItem('remit-' + f) || ''; } catch {} });
-  const now = new Date(); $('date').value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+  $('date').value = today();
   $('logo').onchange = async e => {
     logo = null; const f = e.target.files[0]; if (!f) return;
     try {
@@ -175,7 +187,7 @@
   };
 
   async function check(key) {
-    const r = await fetch('https://api.polar.sh/v1/customer-portal/license-keys/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000), body: JSON.stringify({ key, organization_id: CFG.organizationId, benefit_id: CFG.benefitId }) });
+    const r = await fetch((CFG.api || 'https://api.polar.sh') + '/v1/customer-portal/license-keys/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000), body: JSON.stringify({ key, organization_id: CFG.organizationId, benefit_id: CFG.benefitId }) });
     if (r.status === 200) return (await r.json()).status === 'granted';
     if ([400, 403, 404, 422].includes(r.status)) return false;
     throw new Error('unreachable');
