@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dates and prices | Ratamba House</title><meta name="description" content="Choose dates and see the full price. Demonstration only: nothing is booked."><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5.5' r='4' fill='%237b1239'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="notice">Demonstration website. Ratamba House is not a real property and cannot be booked. <a href="../../index.html">About the maker</a></div>
+<header><div class="wrap top"><a class="name" href="index.html">Ratamba House</a><nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="house.html">The house</a></li><li><a href="coast.html">The coast</a></li><li><a href="food.html">Food</a></li><li><a href="stay.html" aria-current="page">Dates and prices</a></li></ul></nav></div></header>
+<main id="main">
+<div class="wrap page"><h1>Choose your dates</h1><p>The price is for the whole house, up to eight people. What you see is the full amount.</p></div>
+<section class="band"><div class="wrap book"><div><div class="calbar"><button type="button" id="prev">Earlier</button><button type="button" id="next">Later</button></div><div class="cals"></div></div>
+<form class="sum" id="form" novalidate><h2>Your stay</h2><p id="dates" aria-live="polite"></p><p class="err" id="dateErr" role="alert"></p><div id="lines" aria-live="polite"></div>
+<div class="field"><label for="name">Your name</label><input id="name" autocomplete="off" aria-describedby="nameErr"><p class="err" id="nameErr"></p></div><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="off" aria-describedby="emailErr"><p class="err" id="emailErr"></p></div><div class="field"><label for="guests">Guests</label><select id="guests"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+<button class="button" id="ask" disabled>Ask for these dates</button><p id="sent" role="status" style="margin-top:1rem"></p></form></div></section></main>
+<footer><div class="wrap"><p>Ratamba House, a demonstration site for an invented home on the Konkan coast of India.</p><p>Built with an AI coding agent. No cookies, no tracking, no outside scripts.</p></div></footer><script src="seasons.js"></script><script src="booking.js"></script></body></html>

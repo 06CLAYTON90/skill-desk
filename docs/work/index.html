@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Work by Darshil Somani: sites and tools built with AI agents</title><meta name="description" content="Four live websites and tools, what each one does, and how they were built."><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.png"><style>
+:root{--ink:#1b2433;--soft:#4d586a;--line:#c9d2de;--link:#1d4fa8;--bg:#fff;--shade:#eef2f7}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf4;--soft:#aab6c6;--line:#374355;--link:#9cc0ff;--bg:#121821;--shade:#1b2430}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:clamp(2rem,6vw,5rem) clamp(1.25rem,4vw,3rem)}
+h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.12;margin:0 0 1rem;letter-spacing:-.02em;max-width:18ch;font-weight:600}h2{font-size:1.5rem;line-height:1.25;margin:0;font-weight:600}p{margin:0 0 .8em;max-width:64ch}
+a{color:var(--link);text-underline-offset:.18em}:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.intro{color:var(--soft);font-size:1.25rem;margin-bottom:3rem}article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:.6rem 3rem;padding:2rem 0;border-top:1px solid var(--line)}
+.what{color:var(--soft);margin-top:.3rem}.how{background:var(--shade);padding:clamp(1.25rem,3vw,2rem);margin-top:2rem}.how h2{margin-bottom:.8rem}
+@media(max-width:720px){article{grid-template-columns:minmax(0,1fr)}}</style></head><body><main>
+<h1>Websites and tools, built with AI agents</h1>
+<p class="intro">I'm Darshil Somani, in India. I use AI coding agents, mainly Claude Code, to plan, build, test and publish. Everything here is live. Open it and try to break it.</p>
+<article><div><h2><a href="ratamba-house/">Ratamba House</a></h2><p class="what">Holiday home, five pages. A demonstration, not a client.</p></div><div><p>Pick a month and the scene, the notes and the nightly price change with it. The calendar blocks booked nights, applies minimum stays, allows leaving on another guest's arrival day and shows the full price before you ask.</p><p>All artwork is drawn in code. There are no outside scripts, cookies or trackers.</p></div></article>
+<article><div><h2><a href="../remitsheet/">RemitSheet</a></h2><p class="what">Browser tool for people who pay suppliers from Xero. Free beta.</p></div><div><p>Turns a Xero bills export into one remittance PDF for each supplier, without uploading the file. It has automated tests and has been checked against US dollar exports from Xero's demo company.</p></div></article>
+<article><div><h2><a href="../index.html">Skill Desk</a></h2><p class="what">VS Code extension and its website.</p></div><div><p>Finds and checks skill files for Claude Code. Published on the Visual Studio Marketplace and Open VSX. The site includes a <a href="../check.html">checker</a> that works in the browser.</p></div></article>
+<article><div><h2><a href="../cachecull/">CacheCull</a></h2><p class="what">Windows tool and its website.</p></div><div><p>Lists old build folders and package caches by size and age, and moves the ones you choose to the Recycle Bin. Published on PyPI.</p></div></article>
+<section class="how"><h2>How a site gets made</h2><p>A plan comes first: pages, content, what must work and how it will be checked. The agent builds in small steps. Logic such as prices and dates gets automated tests. Pages are opened at phone and desktop sizes and checked for errors and overflow before they go live.</p><p>If something is invented, such as a demonstration business, the page says so.</p></section>
+</main></body></html>
